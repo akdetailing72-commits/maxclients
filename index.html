@@ -974,8 +974,9 @@
          * КОНФИГУРАЦИЯ ИНТЕГРАЦИИ С МЕССЕНДЖЕРОМ MAX
          */
         const MAX_CONFIG = {
-            BACKEND_WEBHOOK_URL: '', // URL серверного обработчика, который перешлет JSON в чат админов MAX
-            ADMIN_CHAT_ID: '-1000000000000' // Числовой chat_id группового чата админов в MAX
+            BOT_TOKEN: 'f9LHodD0cOK_IZeU1ky7aZ2ik3znbXeTYEGikuX3s__KFJvSMfeBS-TxOWMj_LheC1Uj9SVifhHxvYhmtW4t',
+            ADMIN_CHAT_ID: '-82796840150497',
+            BACKEND_WEBHOOK_URL: '' // Опционально: URL вашего сервера (если браузер блокирует прямой запрос к API MAX по CORS)
         };
 
         // Инициализация MAX Bridge (window.WebApp)
@@ -1010,15 +1011,12 @@
             let digits = rawValue.replace(/\D/g, '');
             if (!digits) return '';
 
-            // Если пользователь начал ввод с 8 или 7 — приводим к коду 7
             if (digits[0] === '8' || digits[0] === '7') {
                 digits = '7' + digits.slice(1);
             } else {
-                // Если ввёл сразу 982... — подставляем 7 в начало
                 digits = '7' + digits;
             }
 
-            // Ограничиваем 11 цифрами (7 + 10 цифр номера)
             digits = digits.slice(0, 11);
 
             let formatted = '+7';
@@ -1048,7 +1046,6 @@
 
         phoneInput.addEventListener('input', (e) => {
             const val = e.target.value;
-            // Разрешаем полностью стереть поле при нажатии Backspace на "+7 ("
             if (val === '+7' || val === '+') {
                 e.target.value = '';
                 return;
@@ -1397,6 +1394,7 @@
 
             const payload = {
                 studio: 'AVTO_KUP72',
+                bot_token: MAX_CONFIG.BOT_TOKEN,
                 admin_chat_id: MAX_CONFIG.ADMIN_CHAT_ID,
                 initData: maxWebApp ? maxWebApp.initData : null,
                 max_user: maxUserInfo,
@@ -1425,6 +1423,26 @@
                 } catch (err) {
                     statusBadge.className = 'status-badge demo';
                     statusBadge.textContent = 'ОШИБКА СЕТИ (СКОПИРУЙТЕ ЗАЯВКУ НИЖЕ)';
+                }
+            } else if (MAX_CONFIG.BOT_TOKEN && MAX_CONFIG.ADMIN_CHAT_ID) {
+                try {
+                    const response = await fetch(`https://platform-api2.max.ru/messages?chat_id=${encodeURIComponent(MAX_CONFIG.ADMIN_CHAT_ID)}`, {
+                        method: 'POST',
+                        headers: {
+                            'Authorization': MAX_CONFIG.BOT_TOKEN,
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({ text: orderText })
+                    });
+                    if (response.ok) {
+                        statusBadge.className = 'status-badge sent';
+                        statusBadge.textContent = '✓ ЗАЯВКА ОТПРАВЛЕНА В ЧАТ СТУДИИ';
+                    } else {
+                        throw new Error('Ошибка MAX API');
+                    }
+                } catch (err) {
+                    statusBadge.className = 'status-badge demo';
+                    statusBadge.textContent = 'ЗАЯВКА СФОРМИРОВАНА (ТРЕБУЕТСЯ СЕРВЕР)';
                 }
             } else {
                 statusBadge.className = 'status-badge sent';
