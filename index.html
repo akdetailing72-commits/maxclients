@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>AVTO_KUP72 — Detailing Studio (MAX Mini App)</title>
+    <!-- Подключение официальной библиотеки MAX Bridge для работы внутри мессенджера MAX -->
+    <script src="https://st.max.ru/js/max-web-app.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #000000;
+            --bg-secondary: #0a0a0a;
+            --bg-card: #111111;
+            --border-color: #333333;
+            --border-active: #ffffff;
+            --text-primary: #ffffff;
+            --text-secondary: #999999;
+            --text-muted: #666666;
+            --accent: #ffffff;
+            --accent-text: #000000;
+            --danger: #ff4444;
+            --success: #00cc66;
+            --warning: #f5a623;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+            line-height: 1.4;
+            overflow-x: hidden;
+            padding-bottom: 100px;
+        }
+
+        /* Header / Brand Logo */
+        .header {
+            padding: 24px 16px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            background: linear-gradient(180deg, #0d0d0d 0%, #000000 100%);
+            position: relative;
+        }
+
+        .logo-monogram {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 8px;
+        }
+
+        .brand-title {
+            font-size: 26px;
+            font-weight: 900;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        .brand-title span {
+            font-weight: 300;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            font-weight: 300;
+            letter-spacing: 6px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        .max-user-badge {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 4px 10px;
+            border: 1px solid #262626;
+            background: #0d0d0d;
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        /* Container */
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        /* Section Titles */
+        .section-header {
+            display: flex;
+            align-items: center;
+            margin: 24px 0 14px;
+            gap: 12px;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .section-line {
+            height: 1px;
+            background-color: var(--border-color);
+            flex-grow: 1;
+        }
+
+        /* Detailed Car Type Selector */
+        .car-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+
+        .car-btn {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 14px 6px 12px;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            position: relative;
+        }
+
+        .car-btn svg {
+            width: 100%;
+            max-width: 96px;
+            height: 36px;
+            transition: transform 0.25s ease;
+        }
+
+        .car-btn-title {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            color: var(--text-primary);
+        }
+
+        .car-btn-examples {
+            font-size: 8.5px;
+            font-weight: 400;
+            line-height: 1.25;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .car-btn.active {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .car-btn.active .car-btn-title {
+            color: var(--accent-text);
+        }
+
+        .car-btn.active .car-btn-examples {
+            color: #444444;
+        }
+
+        .car-btn.active svg {
+            transform: scale(1.04);
+        }
+
+        /* Category Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+            position: sticky;
+            top: 0;
+            background: var(--bg-primary);
+            z-index: 10;
+            padding-top: 12px;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .tabs::-webkit-scrollbar {
+            display: none;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            padding: 8px 14px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            border-color: var(--accent);
+            color: var(--text-primary);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Service Cards */
+        .service-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .service-card {
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            padding: 16px;
+            position: relative;
+            transition: border-color 0.2s, background 0.2s;
+            cursor: pointer;
+        }
+
+        .service-card.selected {
+            border-color: var(--accent);
+            background: #161616;
+        }
+
+        .service-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .service-name {
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            color: var(--text-primary);
+        }
+
+        .service-price {
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+            color: var(--text-primary);
+        }
+
+        .service-desc {
+            font-size: 10px;
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-top: 8px;
+            line-height: 1.5;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .service-action {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid #1f1f1f;
+        }
+
+        .service-tag {
+            font-size: 9px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-muted);
+        }
+
+        .select-indicator {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding: 5px 12px;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+
+        .service-card.selected .select-indicator {
+            background: var(--accent);
+            color: var(--accent-text);
+            border-color: var(--accent);
+        }
+
+        /* Extra Services Compact Grid */
+        .extra-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 14px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .extra-item.selected {
+            border-color: var(--accent);
+            background: #161616;
+        }
+
+        .extra-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checkbox-box {
+            width: 16px;
+            height: 16px;
+            border: 1px solid var(--text-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .extra-item.selected .checkbox-box {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .checkbox-box svg {
+            width: 11px;
+            height: 11px;
+            stroke: var(--accent-text);
+            stroke-width: 3;
+            fill: none;
+            display: none;
+        }
+
+        .extra-item.selected .checkbox-box svg {
+            display: block;
+        }
+
+        .extra-name {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .extra-price {
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+            margin-left: 8px;
+        }
+
+        /* Studio Info Footer */
+        .studio-footer {
+            margin-top: 32px;
+            padding: 20px 16px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            background: var(--bg-secondary);
+        }
+
+        .studio-phone {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            color: var(--text-primary);
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .studio-hours {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-primary);
+            margin-bottom: 12px;
+        }
+
+        .studio-socials {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin-bottom: 14px;
+            font-size: 10px;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        .studio-address {
+            font-size: 11px;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border-color);
+            padding-top: 12px;
+        }
+
+        /* Bottom Sticky Bar */
+        .bottom-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 10, 0.96);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid var(--border-color);
+            padding: 12px 16px;
+            z-index: 50;
+            transform: translateY(100%);
+            transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .bottom-bar.visible {
+            transform: translateY(0);
+        }
+
+        .bottom-bar-inner {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .total-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .total-count {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-secondary);
+        }
+
+        .total-sum {
+            font-size: 16px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--accent-text);
+            border: none;
+            padding: 14px 22px;
+            font-family: inherit;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary:active {
+            opacity: 0.85;
+        }
+
+        /* Modal / Booking Drawer */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 100;
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-primary);
+            border-top: 1px solid var(--accent);
+            width: 100%;
+            max-width: 600px;
+            max-height: 92vh;
+            overflow-y: auto;
+            padding: 20px 16px 32px;
+            animation: slideUp 0.25s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 18px;
+        }
+
+        .modal-title {
+            font-size: 14px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .close-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            width: 32px;
+            height: 32px;
+            font-size: 18px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 12px;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+            border-radius: 0;
+        }
+
+        .form-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: var(--accent);
+        }
+
+        .form-hint {
+            font-size: 9.5px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        /* Selected Summary Box */
+        .summary-box {
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            padding: 12px;
+            margin-bottom: 18px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            padding: 4px 0;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .summary-row:last-child {
+            border-bottom: none;
+        }
+
+        .summary-total {
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        /* Important Notice Box after submission */
+        .important-notice-box {
+            border: 1px solid var(--warning);
+            background: rgba(245, 166, 35, 0.08);
+            padding: 14px;
+            margin: 12px 0;
+            text-align: left;
+        }
+
+        .important-notice-title {
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--warning);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .important-notice-text {
+            font-size: 11.5px;
+            line-height: 1.5;
+            color: var(--text-primary);
+        }
+
+        /* MAX Admin Chat Integration Box */
+        .crm-export-box {
+            margin-top: 14px;
+            border: 1px dashed var(--text-secondary);
+            padding: 12px;
+            background: #080808;
+        }
+
+        .crm-export-title {
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+        }
+
+        .crm-payload {
+            font-family: monospace;
+            font-size: 11px;
+            color: #cccccc;
+            white-space: pre-wrap;
+            word-break: break-word;
+            background: #000000;
+            padding: 8px;
+            border: 1px solid #222;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .status-badge.sent {
+            background: rgba(0, 204, 102, 0.15);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-badge.demo {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            top: 16px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-100px);
+            background: var(--accent);
+            color: var(--accent-text);
+            padding: 12px 20px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            z-index: 200;
+            transition: transform 0.3s ease;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.8);
+            text-align: center;
+            max-width: 90%;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast" class="toast"></div>
+
+    <!-- Header -->
+    <header class="header">
+        <div class="logo-monogram">
+            <svg width="64" height="44" viewBox="0 0 120 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M25 70L42 10H54L54 70H43V52H34L29 70H25ZM37 42H43V22L37 42Z" fill="white"/>
+                <rect x="60" y="10" width="2" height="60" fill="white"/>
+                <path d="M68 10H79V38L94 10H106L88 41L107 70H94L79 46V70H68V10Z" fill="white"/>
+            </svg>
+        </div>
+        <h1 class="brand-title">AVTO_KUP<span>72</span></h1>
+        <p class="brand-subtitle">DETAILING STUDIO</p>
+        <div id="maxUserBadge" class="max-user-badge hidden"></div>
+    </header>
+
+    <div class="container">
+        <!-- Step 1: Detailed Car Class Selection -->
+        <div class="section-header">
+            <span class="section-title">1. Выберите класс авто</span>
+            <div class="section-line"></div>
+        </div>
+
+        <div class="car-selector" id="carSelector">
+            <!-- 1. СЕДАН / ХЭТЧБЕК / КУПЕ -->
+            <button class="car-btn active" data-type="sedan" type="button">
+                <svg viewBox="0 0 140 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M12 36H128C130 36 131 34 131 32V27C131 25 129 23.5 125 23L104 20.5L86 11.5C82 9.5 77 9 71 9H47C41 9 36 10.5 31 14L18 22.5C13 23.5 9 25.5 9 29V33C9 35 10.5 36 12 36Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                    <path d="M35 20.5L45 12.5H70C75 12.5 79 13 83 15L96 20.5H35Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                    <line x1="63" y1="12.5" x2="63" y2="20.5" stroke="currentColor" stroke-width="1.6"/>
+                    <line x1="54" y1="24.5" x2="59" y2="24.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <line x1="75" y1="24.5" x2="80" y2="24.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M11 26.5H16L14 29H10" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M130 25.5H125L127 28.5H130.5" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="33" cy="36" r="10.5" fill="var(--bg-primary)" stroke="currentColor" stroke-width="2.2"/>
+                    <circle cx="33" cy="36" r="6" stroke="currentColor" stroke-width="1.4"/>
+                    <circle cx="33" cy="36" r="2" fill="currentColor"/>
+                    <circle cx="107" cy="36" r="10.5" fill="var(--bg-primary)" stroke="currentColor" stroke-width="2.2"/>
+                    <circle cx="107" cy="36" r="6" stroke="currentColor" stroke-width="1.4"/>
+                    <circle cx="107" cy="36" r="2" fill="currentColor"/>
+                </svg>
+                <span class="car-btn-title">Седан</span>
+                <span class="car-btn-examples">Седан, хэтчбек, купе, лифтбек</span>
+            </button>
+
+            <!-- 2. КРОССОВЕР / УНИВЕРСАЛ -->
+            <button class="car-btn" data-type="crossover" type="button">
+                <svg viewBox="0 0 140 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M11 34H129C131 34 132 32.5 132 30.5V23C132 21 130.5 19.5 127 18.5L118 10.5C116 8.5 113 8 109 8H49C43 8 38 9.5 33 13L19 20.5C13 21.5 9 23.5 9 27.5V31.5C9 33 10 34 11 34Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                    <line x1="51" y1="6" x2="107" y2="6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                    <path d="M36 19L46 11.5H107L114 19H36Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                    <line x1="65" y1="11.5" x2="65" y2="19" stroke="currentColor" stroke-width="1.6"/>
+                    <line x1="91" y1="11.5" x2="91" y2="19" stroke="currentColor" stroke-width="1.6"/>
+                    <line x1="46" y1="34" x2="94" y2="34" stroke="currentColor" stroke-width="3.2"/>
+                    <circle cx="33" cy="35.5" r="11.5" fill="var(--bg-primary)" stroke="currentColor" stroke-width="2.2"/>
+                    <circle cx="33" cy="35.5" r="6.5" stroke="currentColor" stroke-width="1.4"/>
+                    <circle cx="33" cy="35.5" r="2.2" fill="currentColor"/>
+                    <circle cx="107" cy="35.5" r="11.5" fill="var(--bg-primary)" stroke="currentColor" stroke-width="2.2"/>
+                    <circle cx="107" cy="35.5" r="6.5" stroke="currentColor" stroke-width="1.4"/>
+                    <circle cx="107" cy="35.5" r="2.2" fill="currentColor"/>
+                </svg>
+                <span class="car-btn-title">Кроссовер</span>
+                <span class="car-btn-examples">SUV, паркетник, универсал</span>
+            </button>
+
+            <!-- 3. ДЖИП / ВНЕДОРОЖНИК / МИНИВЭН -->
+            <button class="car-btn" data-type="suv" type="button">
+                <svg viewBox="0 0 140 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M10 32H126C128 32 129 30.5 129 28.5V10C129 7.5 127 6 124 6H47C42 6 38 7.5 34 11.5L26 18.5H13C10 18.5 8 20.5 8 23.5V29.5C8 31 9 32 10 32Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+                    <rect x="129" y="13" width="4.5" height="14" rx="1.5" stroke="currentColor" stroke-width="1.8"/>
+                    <line x1="48" y1="3.8" x2="122" y2="3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <path d="M35 17.5L45 9.5H122V17.5H35Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                    <line x1="66" y1="9.5" x2="66" y2="17.5" stroke="currentColor" stroke-width="1.6"/>
+                    <line x1="94" y1="9.5" x2="94" y2="17.5" stroke="currentColor" stroke-width="1.6"/>
+                    <line x1="47" y1="34" x2="93" y2="34" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+                    <circle cx="33" cy="35" r="12.5" fill="var(--bg-primary)" stroke="currentColor" stroke-width="2.5"/>
+                    <circle cx="33" cy="35" r="7" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="33" cy="35" r="2.5" fill="currentColor"/>
+                    <circle cx="107" cy="35" r="12.5" fill="var(--bg-primary)" stroke="currentColor" stroke-width="2.5"/>
+                    <circle cx="107" cy="35" r="7" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="107" cy="35" r="2.5" fill="currentColor"/>
+                </svg>
+                <span class="car-btn-title">Джип</span>
+                <span class="car-btn-examples">Внедорожник, пикап, минивэн</span>
+            </button>
+        </div>
+
+        <!-- Step 2: Service Categories -->
+        <div class="section-header">
+            <span class="section-title">2. Выберите услуги</span>
+            <div class="section-line"></div>
+        </div>
+
+        <div class="tabs" id="categoryTabs">
+            <button class="tab-btn active" data-category="wash">Мойка</button>
+            <button class="tab-btn" data-category="detailing">Детейлинг</button>
+            <button class="tab-btn" data-category="extra">Доп. услуги</button>
+        </div>
+
+        <!-- Services List Container -->
+        <div id="servicesContainer" class="service-list"></div>
+
+        <!-- Studio Contacts Footer -->
+        <div class="studio-footer">
+            <div style="font-size: 10px; letter-spacing: 2px; color: var(--text-secondary); margin-bottom: 6px;">ЗАПИСЬ ПО НОМЕРУ:</div>
+            <a href="tel:+79292690386" class="studio-phone">+7 (929) 269 03 86</a>
+            <div class="studio-hours">ЕЖЕДНЕВНО С 10:00 ДО 20:00</div>
+            <div class="studio-socials">
+                <span>@AK_DETAILINGSTUDIO</span>
+                <span>•</span>
+                <span>@AVTOKUP72DETAILING</span>
+            </div>
+            <div class="studio-address">ТЮМЕНЬ | ЩЕРБАКОВА 158/24</div>
+        </div>
+    </div>
+
+    <!-- Bottom Sticky Bar -->
+    <div class="bottom-bar" id="bottomBar">
+        <div class="bottom-bar-inner">
+            <div class="total-info">
+                <span class="total-count" id="selectedCount">Выбрано: 0 услуг</span>
+                <span class="total-sum" id="totalPrice">0 ₽</span>
+            </div>
+            <button class="btn-primary" id="openBookingBtn">Оставить заявку</button>
+        </div>
+    </div>
+
+    <!-- Booking Modal -->
+    <div class="modal-overlay" id="bookingModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span class="modal-title">Заявка на запись</span>
+                <button class="close-btn" id="closeModalBtn">&times;</button>
+            </div>
+
+            <!-- Order Summary -->
+            <div class="summary-box" id="modalSummary"></div>
+
+            <!-- Booking Form -->
+            <form id="bookingForm">
+                <div class="form-group">
+                    <label class="form-label">Ваше имя *</label>
+                    <input type="text" class="form-input" id="clientName" placeholder="Например: Александр" required>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Телефон для связи *</label>
+                    <input type="tel" class="form-input" id="clientPhone" inputmode="numeric" placeholder="+7 (982) 000-00-00" maxlength="18" required>
+                    <div class="form-hint">Формат: +7 (9XX) XXX-XX-XX</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Марка, модель и госномер авто</label>
+                    <input type="text" class="form-input" id="carModel" placeholder="Например: Toyota Camry, А777АА72">
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Желаемая дата *</label>
+                        <input type="date" class="form-input" id="bookingDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Удобное время (10:00–20:00) *</label>
+                        <select class="form-select" id="bookingTime" required>
+                            <option value="10:00">10:00</option>
+                            <option value="10:30">10:30</option>
+                            <option value="11:00">11:00</option>
+                            <option value="11:30">11:30</option>
+                            <option value="12:00" selected>12:00</option>
+                            <option value="12:30">12:30</option>
+                            <option value="13:00">13:00</option>
+                            <option value="13:30">13:30</option>
+                            <option value="14:00">14:00</option>
+                            <option value="14:30">14:30</option>
+                            <option value="15:00">15:00</option>
+                            <option value="15:30">15:30</option>
+                            <option value="16:00">16:00</option>
+                            <option value="16:30">16:30</option>
+                            <option value="17:00">17:00</option>
+                            <option value="17:30">17:30</option>
+                            <option value="18:00">18:00</option>
+                            <option value="18:30">18:30</option>
+                            <option value="19:00">19:00</option>
+                            <option value="19:30">19:30</option>
+                            <option value="20:00">20:00</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Комментарий (необязательно)</label>
+                    <textarea class="form-textarea" id="clientComment" rows="2" placeholder="Особые пожелания по работе..."></textarea>
+                </div>
+
+                <button type="submit" id="submitOrderBtn" class="btn-primary" style="width: 100%; padding: 16px;">Отправить заявку</button>
+            </form>
+
+            <!-- Confirmation & Explicit Pending Notice View -->
+            <div id="confirmationView" class="hidden">
+                <div style="text-align: center; padding: 6px 0;">
+                    <div id="deliveryStatusBadge" class="status-badge sent">✓ ЗАЯВКА ОТПРАВЛЕНА</div>
+                </div>
+
+                <!-- Явное предупреждение, что это предварительная заявка, а не подтверждённая запись -->
+                <div class="important-notice-box">
+                    <div class="important-notice-title">
+                        <span>⚠</span> ОБРАТИТЕ ВНИМАНИЕ
+                    </div>
+                    <p class="important-notice-text">
+                        Вы оставили <strong>предварительную заявку на запись</strong>, а не забронировали точное время автоматически.<br><br>
+                        Администратор студии <strong>AVTO_KUP72</strong> проверит свободные посты и свяжется с вами в MAX или по телефону в рабочее время (<strong>с 10:00 до 20:00</strong>), чтобы подтвердить запись.
+                    </p>
+                </div>
+
+                <div class="crm-export-box">
+                    <div class="crm-export-title">Данные вашей заявки (для чата админов MAX):</div>
+                    <div class="crm-payload" id="crmPayloadText"></div>
+                    <button type="button" class="btn-primary" id="copyCrmBtn" style="width: 100%; margin-top: 10px; padding: 10px;">Скопировать текст заявки</button>
+                </div>
+
+                <button type="button" class="car-btn" id="newOrderBtn" style="width: 100%; margin-top: 12px; padding: 12px;">Вернуться в прайс-лист</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * КОНФИГУРАЦИЯ ИНТЕГРАЦИИ С МЕССЕНДЖЕРОМ MAX
+         */
+        const MAX_CONFIG = {
+            BACKEND_WEBHOOK_URL: '', // URL серверного обработчика, который перешлет JSON в чат админов MAX
+            ADMIN_CHAT_ID: '-1000000000000' // Числовой chat_id группового чата админов в MAX
+        };
+
+        // Инициализация MAX Bridge (window.WebApp)
+        const maxWebApp = window.WebApp || null;
+        let maxUserInfo = null;
+
+        if (maxWebApp) {
+            try {
+                if (typeof maxWebApp.ready === 'function') maxWebApp.ready();
+                if (typeof maxWebApp.expand === 'function') maxWebApp.expand();
+
+                if (maxWebApp.initDataUnsafe && maxWebApp.initDataUnsafe.user) {
+                    maxUserInfo = maxWebApp.initDataUnsafe.user;
+                    const badge = document.getElementById('maxUserBadge');
+                    const fullName = [maxUserInfo.first_name, maxUserInfo.last_name].filter(Boolean).join(' ');
+                    badge.textContent = `MAX ID: ${maxUserInfo.id} • ${fullName}`;
+                    badge.classList.remove('hidden');
+
+                    if (fullName) {
+                        document.getElementById('clientName').value = fullName;
+                    }
+                }
+            } catch (e) {
+                console.warn('MAX Bridge init warning:', e);
+            }
+        }
+
+        // Маска и строгий фильтр ввода телефона: +7 (982) 123-45-67
+        const phoneInput = document.getElementById('clientPhone');
+
+        function formatRuPhone(rawValue) {
+            let digits = rawValue.replace(/\D/g, '');
+            if (!digits) return '';
+
+            // Если пользователь начал ввод с 8 или 7 — приводим к коду 7
+            if (digits[0] === '8' || digits[0] === '7') {
+                digits = '7' + digits.slice(1);
+            } else {
+                // Если ввёл сразу 982... — подставляем 7 в начало
+                digits = '7' + digits;
+            }
+
+            // Ограничиваем 11 цифрами (7 + 10 цифр номера)
+            digits = digits.slice(0, 11);
+
+            let formatted = '+7';
+            if (digits.length > 1) {
+                formatted += ' (' + digits.slice(1, 4);
+            }
+            if (digits.length >= 4) {
+                formatted += ')';
+            }
+            if (digits.length > 4) {
+                formatted += ' ' + digits.slice(4, 7);
+            }
+            if (digits.length > 7) {
+                formatted += '-' + digits.slice(7, 9);
+            }
+            if (digits.length > 9) {
+                formatted += '-' + digits.slice(9, 11);
+            }
+            return formatted;
+        }
+
+        phoneInput.addEventListener('focus', () => {
+            if (!phoneInput.value) {
+                phoneInput.value = '+7 (';
+            }
+        });
+
+        phoneInput.addEventListener('input', (e) => {
+            const val = e.target.value;
+            // Разрешаем полностью стереть поле при нажатии Backspace на "+7 ("
+            if (val === '+7' || val === '+') {
+                e.target.value = '';
+                return;
+            }
+            e.target.value = formatRuPhone(val);
+        });
+
+        phoneInput.addEventListener('blur', () => {
+            if (phoneInput.value === '+7 (' || phoneInput.value === '+7') {
+                phoneInput.value = '';
+            }
+        });
+
+        // Прайс-лист студии AVTO_KUP72
+        const SERVICES_DATA = {
+            wash: [
+                {
+                    id: 'wash_2p_body',
+                    name: '2х фазная мойка кузова',
+                    desc: 'Ручная мойка кузова и чистка дисков, коврики, протирка микрофибровыми полотенцами, чернение резины, продувка зеркал и ручек',
+                    prices: { sedan: 1200, crossover: 1400, suv: 1600 },
+                    isFrom: false
+                },
+                {
+                    id: 'wash_2p_full',
+                    name: '2х фазная мойка кузова + салон',
+                    desc: 'Ручная мойка кузова и чистка дисков, коврики, протирка микрофибровыми полотенцами, чернение резины, продувка зеркал и ручек, чистка педалей, пылесос, протирка всех стекол, влажная уборка',
+                    prices: { sedan: 1900, crossover: 2100, suv: 2300 },
+                    isFrom: false
+                },
+                {
+                    id: 'wash_3p_body',
+                    name: '3х фазная мойка кузова',
+                    desc: 'Ручная мойка кузова и чистка дисков, коврики, обработка кузова наноконсервантом, турбосушка, чернение резины',
+                    prices: { sedan: 1400, crossover: 1600, suv: 1800 },
+                    isFrom: false
+                },
+                {
+                    id: 'wash_3p_full',
+                    name: '3х фазная мойка кузова + салон',
+                    desc: 'Ручная мойка кузова и чистка дисков, коврики, протирка салона микрофиброй, чернение резины, чистка педалей, пылесос, протирка всех стекол, обработка кузова наноконсервантом, турбосушка, влажная уборка',
+                    prices: { sedan: 2100, crossover: 2300, suv: 2500 },
+                    isFrom: false
+                }
+            ],
+            detailing: [
+                {
+                    id: 'det_chem_full',
+                    name: 'Химчистка салона с разбором',
+                    desc: 'Глубокая детейлинг-химчистка всех элементов салона и багажника с демонтажем сидений',
+                    prices: { sedan: 12000, crossover: 16000, suv: 20000 },
+                    isFrom: true
+                },
+                {
+                    id: 'det_chem_express',
+                    name: 'Экспресс химчистка без разбора',
+                    desc: 'Комплексная чистка основных поверхностей салона без демонтажа элементов',
+                    prices: { sedan: 8000, crossover: 10000, suv: 12000 },
+                    isFrom: true
+                },
+                {
+                    id: 'det_polish_wax',
+                    name: 'Легкая полировка + твердый воск',
+                    desc: 'Освежающая полировка ЛКП для возврата блеска и нанесение защитного твердого воска',
+                    prices: { sedan: 12000, crossover: 14000, suv: 16000 },
+                    isFrom: true
+                },
+                {
+                    id: 'det_polish_ceramic',
+                    name: 'Глубокая полировка + керамика',
+                    desc: 'Восстановительная многоэтапная полировка кузова и нанесение керамического защитного состава',
+                    prices: { sedan: 23000, crossover: 26000, suv: 29000 },
+                    isFrom: true
+                }
+            ],
+            extra: [
+                { id: 'ext_vacuum', name: 'Пылесос', prices: { sedan: 300, crossover: 300, suv: 300 }, isFrom: false },
+                { id: 'ext_wet', name: 'Влажная уборка', prices: { sedan: 300, crossover: 300, suv: 300 }, isFrom: false },
+                { id: 'ext_glass', name: 'Стекла', prices: { sedan: 400, crossover: 400, suv: 400 }, isFrom: false },
+                { id: 'ext_tire', name: 'Чернение', prices: { sedan: 250, crossover: 250, suv: 250 }, isFrom: false },
+                { id: 'ext_trunk', name: 'Багажник', prices: { sedan: 300, crossover: 300, suv: 300 }, isFrom: false },
+                { id: 'ext_wash', name: 'Мойка', prices: { sedan: 1200, crossover: 1200, suv: 1200 }, isFrom: true },
+                { id: 'ext_engine', name: 'Мотор', prices: { sedan: 2000, crossover: 2000, suv: 2000 }, isFrom: false },
+                { id: 'ext_arches', name: 'Арки со снятием', prices: { sedan: 4000, crossover: 5000, suv: 6000 }, isFrom: false },
+                { id: 'ext_doorways', name: 'Проемы', prices: { sedan: 1500, crossover: 1500, suv: 1500 }, isFrom: false },
+                { id: 'ext_quartz', name: 'Кварцевое покрытие', prices: { sedan: 800, crossover: 900, suv: 1000 }, isFrom: false },
+                { id: 'ext_leather_clean', name: 'Чистка кожи', prices: { sedan: 1500, crossover: 1500, suv: 1500 }, isFrom: true },
+                { id: 'ext_leather_cond', name: 'Кондиционер кожи', prices: { sedan: 1500, crossover: 1500, suv: 1500 }, isFrom: false },
+                { id: 'ext_blow', name: 'Продувка', prices: { sedan: 300, crossover: 300, suv: 300 }, isFrom: false },
+                { id: 'ext_bitumen', name: 'Очистка битумных пятен', prices: { sedan: 800, crossover: 800, suv: 800 }, isFrom: false },
+                { id: 'ext_wheel', name: 'Чистка руля', prices: { sedan: 400, crossover: 400, suv: 400 }, isFrom: false },
+                { id: 'ext_bugs', name: 'Следы насекомых', prices: { sedan: 400, crossover: 400, suv: 400 }, isFrom: false },
+                { id: 'ext_antirain', name: 'Анти-дождь', prices: { sedan: 2500, crossover: 2500, suv: 2500 }, isFrom: true },
+                { id: 'ext_wax', name: 'Воск', prices: { sedan: 2000, crossover: 2500, suv: 3000 }, isFrom: false },
+                { id: 'ext_metal', name: 'Металлические вкрапления', prices: { sedan: 800, crossover: 800, suv: 800 }, isFrom: false },
+                { id: 'ext_bottom', name: 'Днище', prices: { sedan: 8000, crossover: 8000, suv: 8000 }, isFrom: true }
+            ]
+        };
+
+        const CAR_LABELS = {
+            sedan: 'Седан (седан / хэтчбек / купе)',
+            crossover: 'Кроссовер (SUV / универсал)',
+            suv: 'Джип (внедорожник / пикап / минивэн)'
+        };
+
+        const CAR_SHORT_LABELS = {
+            sedan: 'Седан',
+            crossover: 'Кроссовер',
+            suv: 'Джип'
+        };
+
+        let state = {
+            carType: 'sedan',
+            activeCategory: 'wash',
+            selectedIds: new Set()
+        };
+
+        const servicesContainer = document.getElementById('servicesContainer');
+        const bottomBar = document.getElementById('bottomBar');
+        const selectedCountEl = document.getElementById('selectedCount');
+        const totalPriceEl = document.getElementById('totalPrice');
+        const bookingModal = document.getElementById('bookingModal');
+        const modalSummary = document.getElementById('modalSummary');
+        const bookingForm = document.getElementById('bookingForm');
+        const confirmationView = document.getElementById('confirmationView');
+
+        function getServiceById(id) {
+            for (const cat of Object.values(SERVICES_DATA)) {
+                const found = cat.find(item => item.id === id);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2800);
+        }
+
+        function triggerHaptic() {
+            if (maxWebApp && maxWebApp.HapticFeedback && maxWebApp.HapticFeedback.selectionChanged) {
+                try { maxWebApp.HapticFeedback.selectionChanged(); } catch (e) {}
+            }
+        }
+
+        function renderServices() {
+            const list = SERVICES_DATA[state.activeCategory];
+            servicesContainer.innerHTML = '';
+
+            list.forEach(item => {
+                const isSelected = state.selectedIds.has(item.id);
+                const priceVal = item.prices[state.carType];
+                const priceFormatted = `${item.isFrom ? 'ОТ ' : ''}${priceVal.toLocaleString('ru-RU')} ₽`;
+
+                if (state.activeCategory === 'extra') {
+                    const div = document.createElement('div');
+                    div.className = `extra-item ${isSelected ? 'selected' : ''}`;
+                    div.innerHTML = `
+                        <div class="extra-left">
+                            <div class="checkbox-box">
+                                <svg viewBox="0 0 12 10"><polyline points="1.5 6 4.5 9 10.5 1"></polyline></svg>
+                            </div>
+                            <span class="extra-name">${item.name}</span>
+                        </div>
+                        <span class="extra-price">${priceFormatted}</span>
+                    `;
+                    div.addEventListener('click', () => toggleService(item.id));
+                    servicesContainer.appendChild(div);
+                } else {
+                    const card = document.createElement('div');
+                    card.className = `service-card ${isSelected ? 'selected' : ''}`;
+                    card.innerHTML = `
+                        <div class="service-top">
+                            <div class="service-name">${item.name}</div>
+                            <div class="service-price">${priceFormatted}</div>
+                        </div>
+                        <div class="service-desc">(${item.desc})</div>
+                        <div class="service-action">
+                            <span class="service-tag">${CAR_SHORT_LABELS[state.carType]}</span>
+                            <span class="select-indicator">${isSelected ? '✓ В корзине' : '+ Выбрать'}</span>
+                        </div>
+                    `;
+                    card.addEventListener('click', () => toggleService(item.id));
+                    servicesContainer.appendChild(card);
+                }
+            });
+        }
+
+        function toggleService(id) {
+            triggerHaptic();
+            if (state.selectedIds.has(id)) {
+                state.selectedIds.delete(id);
+            } else {
+                state.selectedIds.add(id);
+            }
+            renderServices();
+            updateBottomBar();
+        }
+
+        function updateBottomBar() {
+            const count = state.selectedIds.size;
+            if (count === 0) {
+                bottomBar.classList.remove('visible');
+                return;
+            }
+
+            let total = 0;
+            let hasFrom = false;
+
+            state.selectedIds.forEach(id => {
+                const srv = getServiceById(id);
+                if (srv) {
+                    total += srv.prices[state.carType];
+                    if (srv.isFrom) hasFrom = true;
+                }
+            });
+
+            const word = count === 1 ? 'услуга' : (count < 5 ? 'услуги' : 'услуг');
+            selectedCountEl.textContent = `Выбрано: ${count} ${word} (${CAR_SHORT_LABELS[state.carType]})`;
+            totalPriceEl.textContent = `${hasFrom ? 'ОТ ' : ''}${total.toLocaleString('ru-RU')} ₽`;
+            bottomBar.classList.add('visible');
+        }
+
+        document.getElementById('carSelector').addEventListener('click', (e) => {
+            const btn = e.target.closest('.car-btn');
+            if (!btn) return;
+            triggerHaptic();
+            document.querySelectorAll('.car-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.carType = btn.dataset.type;
+            renderServices();
+            updateBottomBar();
+        });
+
+        document.getElementById('categoryTabs').addEventListener('click', (e) => {
+            const btn = e.target.closest('.tab-btn');
+            if (!btn) return;
+            triggerHaptic();
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.activeCategory = btn.dataset.category;
+            renderServices();
+        });
+
+        document.getElementById('openBookingBtn').addEventListener('click', () => {
+            bookingForm.classList.remove('hidden');
+            confirmationView.classList.add('hidden');
+
+            let html = `<div class="summary-row" style="color: var(--text-secondary);"><span>Класс кузова:</span><strong>${CAR_SHORT_LABELS[state.carType].toUpperCase()}</strong></div>`;
+            let total = 0;
+            let hasFrom = false;
+
+            state.selectedIds.forEach(id => {
+                const srv = getServiceById(id);
+                if (srv) {
+                    const price = srv.prices[state.carType];
+                    total += price;
+                    if (srv.isFrom) hasFrom = true;
+                    html += `
+                        <div class="summary-row">
+                            <span>${srv.name}</span>
+                            <span style="white-space:nowrap; margin-left:8px;">${srv.isFrom ? 'ОТ ' : ''}${price.toLocaleString('ru-RU')} ₽</span>
+                        </div>
+                    `;
+                }
+            });
+
+            html += `
+                <div class="summary-total">
+                    <span>Итого ориентировочно:</span>
+                    <span>${hasFrom ? 'ОТ ' : ''}${total.toLocaleString('ru-RU')} ₽</span>
+                </div>
+            `;
+
+            modalSummary.innerHTML = html;
+
+            const today = new Date();
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const dateInput = document.getElementById('bookingDate');
+            dateInput.min = today.toISOString().split('T')[0];
+            dateInput.value = tomorrow.toISOString().split('T')[0];
+
+            bookingModal.classList.add('open');
+        });
+
+        document.getElementById('closeModalBtn').addEventListener('click', () => {
+            bookingModal.classList.remove('open');
+        });
+
+        // Отправка заявки в систему / чат админов MAX
+        bookingForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const rawDigits = phoneInput.value.replace(/\D/g, '');
+            if (rawDigits.length !== 11) {
+                showToast('Введите полный номер телефона: +7 (9XX) XXX-XX-XX');
+                phoneInput.focus();
+                return;
+            }
+
+            const submitBtn = document.getElementById('submitOrderBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Отправка...';
+
+            const name = document.getElementById('clientName').value.trim();
+            const phone = phoneInput.value.trim();
+            const carModel = document.getElementById('carModel').value.trim() || 'Не указана';
+            const date = document.getElementById('bookingDate').value;
+            const time = document.getElementById('bookingTime').value;
+            const comment = document.getElementById('clientComment').value.trim();
+
+            let servicesList = [];
+            let servicesRaw = [];
+            let total = 0;
+            let hasFrom = false;
+
+            state.selectedIds.forEach(id => {
+                const srv = getServiceById(id);
+                if (srv) {
+                    const price = srv.prices[state.carType];
+                    total += price;
+                    if (srv.isFrom) hasFrom = true;
+                    servicesList.push(`• ${srv.name} (${srv.isFrom ? 'от ' : ''}${price} ₽)`);
+                    servicesRaw.push({ id: srv.id, name: srv.name, price, isFrom: srv.isFrom });
+                }
+            });
+
+            const maxUserLine = maxUserInfo
+                ? `Профиль MAX: ${[maxUserInfo.first_name, maxUserInfo.last_name].filter(Boolean).join(' ')} (ID: ${maxUserInfo.id})`
+                : `Профиль MAX: Открыто вне клиента MAX`;
+
+            const orderText = [
+                `НОВАЯ ЗАЯВКА НА ЗАПИСЬ — AVTO_KUP72`,
+                `Желаемые дата/время: ${date} в ${time}`,
+                `Клиент: ${name} (${phone})`,
+                maxUserLine,
+                `Авто: ${CAR_LABELS[state.carType]} — ${carModel}`,
+                `Услуги:`,
+                ...servicesList,
+                `Итого: ${hasFrom ? 'от ' : ''}${total.toLocaleString('ru-RU')} ₽`,
+                comment ? `Комментарий: ${comment}` : ''
+            ].filter(Boolean).join('\n');
+
+            const payload = {
+                studio: 'AVTO_KUP72',
+                admin_chat_id: MAX_CONFIG.ADMIN_CHAT_ID,
+                initData: maxWebApp ? maxWebApp.initData : null,
+                max_user: maxUserInfo,
+                client: { name, phone, carModel, carType: CAR_SHORT_LABELS[state.carType] },
+                booking: { date, time, comment },
+                services: servicesRaw,
+                total_price: total,
+                formatted_message: orderText
+            };
+
+            const statusBadge = document.getElementById('deliveryStatusBadge');
+
+            if (MAX_CONFIG.BACKEND_WEBHOOK_URL) {
+                try {
+                    const response = await fetch(MAX_CONFIG.BACKEND_WEBHOOK_URL, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+                    if (response.ok) {
+                        statusBadge.className = 'status-badge sent';
+                        statusBadge.textContent = '✓ ЗАЯВКА ОТПРАВЛЕНА В ЧАТ СТУДИИ';
+                    } else {
+                        throw new Error('Ошибка ответа сервера');
+                    }
+                } catch (err) {
+                    statusBadge.className = 'status-badge demo';
+                    statusBadge.textContent = 'ОШИБКА СЕТИ (СКОПИРУЙТЕ ЗАЯВКУ НИЖЕ)';
+                }
+            } else {
+                statusBadge.className = 'status-badge sent';
+                statusBadge.textContent = '✓ ЗАЯВКА СФОРМИРОВАНА';
+            }
+
+            document.getElementById('crmPayloadText').textContent = orderText;
+            bookingForm.classList.add('hidden');
+            confirmationView.classList.remove('hidden');
+
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'Отправить заявку';
+            showToast('Заявка принята! Ожидайте звонка или сообщения');
+        });
+
+        document.getElementById('copyCrmBtn').addEventListener('click', () => {
+            const text = document.getElementById('crmPayloadText').textContent;
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = text;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempTextarea);
+            showToast('Текст заявки скопирован');
+        });
+
+        document.getElementById('newOrderBtn').addEventListener('click', () => {
+            state.selectedIds.clear();
+            bookingForm.reset();
+            bookingModal.classList.remove('open');
+            renderServices();
+            updateBottomBar();
+        });
+
+        renderServices();
+    </script>
+</body>
+</html>
