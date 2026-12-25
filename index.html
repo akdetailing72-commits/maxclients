@@ -23,7 +23,7 @@
             --accent-text: #000000;
             --danger: #ff4444;
             --success: #00cc66;
-            --warning: #f5a623;
+            --warning: #ffbb33;
         }
 
         * {
@@ -393,16 +393,16 @@
             color: var(--text-primary);
             text-decoration: none;
             display: inline-block;
-            margin-bottom: 6px;
+            margin-bottom: 10px;
         }
 
         .studio-hours {
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 600;
-            letter-spacing: 1.5px;
-            text-transform: uppercase;
+            letter-spacing: 1.8px;
             color: var(--text-primary);
             margin-bottom: 12px;
+            text-transform: uppercase;
         }
 
         .studio-socials {
@@ -583,10 +583,11 @@
 
         .form-select {
             appearance: none;
-            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
             background-repeat: no-repeat;
             background-position: right 12px center;
-            padding-right: 32px;
+            background-size: 14px;
+            padding-right: 36px;
         }
 
         .form-input:focus, .form-select:focus, .form-textarea:focus {
@@ -597,6 +598,7 @@
             font-size: 9.5px;
             color: var(--text-muted);
             margin-top: 4px;
+            letter-spacing: 0.4px;
         }
 
         .form-row {
@@ -636,31 +638,28 @@
             text-transform: uppercase;
         }
 
-        /* Important Notice Box after submission */
-        .important-notice-box {
+        /* Important Notice Banner */
+        .notice-banner {
             border: 1px solid var(--warning);
-            background: rgba(245, 166, 35, 0.08);
-            padding: 14px;
-            margin: 12px 0;
+            background: rgba(255, 187, 51, 0.08);
+            padding: 12px 14px;
+            margin: 12px 0 16px;
             text-align: left;
         }
 
-        .important-notice-title {
+        .notice-banner-title {
             font-size: 11px;
             font-weight: 800;
             letter-spacing: 1px;
             text-transform: uppercase;
             color: var(--warning);
-            margin-bottom: 6px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+            margin-bottom: 4px;
         }
 
-        .important-notice-text {
-            font-size: 11.5px;
-            line-height: 1.5;
-            color: var(--text-primary);
+        .notice-banner-text {
+            font-size: 11px;
+            line-height: 1.45;
+            color: #e0e0e0;
         }
 
         /* MAX Admin Chat Integration Box */
@@ -698,7 +697,7 @@
             font-weight: 700;
             letter-spacing: 1px;
             text-transform: uppercase;
-            margin-bottom: 6px;
+            margin-bottom: 8px;
         }
 
         .status-badge.sent {
@@ -850,7 +849,7 @@
         <div class="studio-footer">
             <div style="font-size: 10px; letter-spacing: 2px; color: var(--text-secondary); margin-bottom: 6px;">ЗАПИСЬ ПО НОМЕРУ:</div>
             <a href="tel:+79292690386" class="studio-phone">+7 (929) 269 03 86</a>
-            <div class="studio-hours">ЕЖЕДНЕВНО С 10:00 ДО 20:00</div>
+            <div class="studio-hours">РЕЖИМ РАБОТЫ: ЕЖЕДНЕВНО С 10:00 ДО 20:00</div>
             <div class="studio-socials">
                 <span>@AK_DETAILINGSTUDIO</span>
                 <span>•</span>
@@ -875,7 +874,7 @@
     <div class="modal-overlay" id="bookingModal">
         <div class="modal-content">
             <div class="modal-header">
-                <span class="modal-title">Заявка на запись</span>
+                <span class="modal-title">Заявка на запись в MAX</span>
                 <button class="close-btn" id="closeModalBtn">&times;</button>
             </div>
 
@@ -891,8 +890,8 @@
 
                 <div class="form-group">
                     <label class="form-label">Телефон для связи *</label>
-                    <input type="tel" class="form-input" id="clientPhone" inputmode="numeric" placeholder="+7 (982) 000-00-00" maxlength="18" required>
-                    <div class="form-hint">Формат: +7 (9XX) XXX-XX-XX</div>
+                    <input type="tel" class="form-input" id="clientPhone" placeholder="+7 (982) 000-00-00" maxlength="18" inputmode="tel" required>
+                    <div class="form-hint">Формат: +7 (XXX) XXX-XX-XX</div>
                 </div>
 
                 <div class="form-group">
@@ -906,7 +905,7 @@
                         <input type="date" class="form-input" id="bookingDate" required>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Удобное время (10:00–20:00) *</label>
+                        <label class="form-label">Время (10:00 — 20:00) *</label>
                         <select class="form-select" id="bookingTime" required>
                             <option value="10:00">10:00</option>
                             <option value="10:30">10:30</option>
@@ -941,25 +940,21 @@
                 <button type="submit" id="submitOrderBtn" class="btn-primary" style="width: 100%; padding: 16px;">Отправить заявку</button>
             </form>
 
-            <!-- Confirmation & Explicit Pending Notice View -->
+            <!-- Confirmation & MAX Admin Chat Delivery View -->
             <div id="confirmationView" class="hidden">
-                <div style="text-align: center; padding: 6px 0;">
-                    <div id="deliveryStatusBadge" class="status-badge sent">✓ ЗАЯВКА ОТПРАВЛЕНА</div>
+                <div style="text-align: center; padding: 8px 0 4px;">
+                    <div id="deliveryStatusBadge" class="status-badge sent">✓ ЗАЯВКА ПРИНЯТА В ОБРАБОТКУ</div>
                 </div>
 
-                <!-- Явное предупреждение, что это предварительная заявка, а не подтверждённая запись -->
-                <div class="important-notice-box">
-                    <div class="important-notice-title">
-                        <span>⚠</span> ОБРАТИТЕ ВНИМАНИЕ
+                <div class="notice-banner">
+                    <div class="notice-banner-title">Обратите внимание: это предварительная заявка</div>
+                    <div class="notice-banner-text">
+                        Вы оставили <strong>заявку на запись</strong>, а не забронировали точное время автоматически. Администратор студии <strong>AVTO_KUP72</strong> свяжется с вами в MAX или по телефону в рабочее время (<strong>с 10:00 до 20:00</strong>), чтобы согласовать свободное окно и подтвердить запись.
                     </div>
-                    <p class="important-notice-text">
-                        Вы оставили <strong>предварительную заявку на запись</strong>, а не забронировали точное время автоматически.<br><br>
-                        Администратор студии <strong>AVTO_KUP72</strong> проверит свободные посты и свяжется с вами в MAX или по телефону в рабочее время (<strong>с 10:00 до 20:00</strong>), чтобы подтвердить запись.
-                    </p>
                 </div>
 
                 <div class="crm-export-box">
-                    <div class="crm-export-title">Данные вашей заявки (для чата админов MAX):</div>
+                    <div class="crm-export-title">Данные вашей заявки (отправлено администраторам):</div>
                     <div class="crm-payload" id="crmPayloadText"></div>
                     <button type="button" class="btn-primary" id="copyCrmBtn" style="width: 100%; margin-top: 10px; padding: 10px;">Скопировать текст заявки</button>
                 </div>
@@ -971,12 +966,11 @@
 
     <script>
         /**
-         * КОНФИГУРАЦИЯ ИНТЕГРАЦИИ С МЕССЕНДЖЕРОМ MAX
+         * КОНФИГУРАЦИЯ ИНТЕГРАЦИИ С МЕССЕНДЖЕРОМ MAX ЧЕРЕЗ CLOUDFLARE WORKER
          */
         const MAX_CONFIG = {
-            BOT_TOKEN: 'f9LHodD0cOK_IZeU1ky7aZ2ik3znbXeTYEGikuX3s__KFJvSMfeBS-TxOWMj_LheC1Uj9SVifhHxvYhmtW4t',
-            ADMIN_CHAT_ID: '-82796840150497',
-            BACKEND_WEBHOOK_URL: 'https://script.google.com/macros/s/AKfycbzvjon0sAzC-zR_UasheEZWqCl6k_trLK8PXRjUP8wEdQyhy121qneJ1ceVlWQGtRuzlA/exec'
+            BACKEND_WEBHOOK_URL: 'https://long-dew-9b6c.akdetailing72.workers.dev/',
+            ADMIN_CHAT_ID: '-82796840150497'
         };
 
         // Инициализация MAX Bridge (window.WebApp)
@@ -1004,7 +998,7 @@
             }
         }
 
-        // Маска и строгий фильтр ввода телефона: +7 (982) 123-45-67
+        // Маска и жесткий фильтр номера телефона: строго +7 (XXX) XXX-XX-XX
         const phoneInput = document.getElementById('clientPhone');
 
         function formatRuPhone(rawValue) {
@@ -1024,15 +1018,12 @@
                 formatted += ' (' + digits.slice(1, 4);
             }
             if (digits.length >= 4) {
-                formatted += ')';
+                formatted += ') ' + digits.slice(4, 7);
             }
-            if (digits.length > 4) {
-                formatted += ' ' + digits.slice(4, 7);
-            }
-            if (digits.length > 7) {
+            if (digits.length >= 7) {
                 formatted += '-' + digits.slice(7, 9);
             }
-            if (digits.length > 9) {
+            if (digits.length >= 9) {
                 formatted += '-' + digits.slice(9, 11);
             }
             return formatted;
@@ -1045,12 +1036,12 @@
         });
 
         phoneInput.addEventListener('input', (e) => {
-            const val = e.target.value;
-            if (val === '+7' || val === '+') {
+            const cleanDigits = e.target.value.replace(/\D/g, '');
+            if (cleanDigits.length <= 1 && e.inputType && e.inputType.startsWith('delete')) {
                 e.target.value = '';
                 return;
             }
-            e.target.value = formatRuPhone(val);
+            e.target.value = formatRuPhone(e.target.value);
         });
 
         phoneInput.addEventListener('blur', () => {
@@ -1059,7 +1050,7 @@
             }
         });
 
-        // Прайс-лист студии AVTO_KUP72
+        // Актуальный прайс-лист студии AVTO_KUP72
         const SERVICES_DATA = {
             wash: [
                 {
@@ -1326,7 +1317,7 @@
 
             const today = new Date();
             const tomorrow = new Date();
-            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setDate(today.getDate() + 1);
             const dateInput = document.getElementById('bookingDate');
             dateInput.min = today.toISOString().split('T')[0];
             dateInput.value = tomorrow.toISOString().split('T')[0];
@@ -1338,23 +1329,24 @@
             bookingModal.classList.remove('open');
         });
 
-        // Отправка заявки в систему / чат админов MAX через Google Apps Script
+        // Отправка заявки через Cloudflare Worker в чат админов MAX
         bookingForm.addEventListener('submit', async (e) => {
             e.preventDefault();
 
-            const rawDigits = phoneInput.value.replace(/\D/g, '');
-            if (rawDigits.length !== 11) {
-                showToast('Введите полный номер телефона: +7 (9XX) XXX-XX-XX');
+            const name = document.getElementById('clientName').value.trim();
+            const phone = document.getElementById('clientPhone').value.trim();
+            const phoneDigits = phone.replace(/\D/g, '');
+
+            if (phoneDigits.length !== 11) {
+                showToast('Введите корректный номер телефона: +7 (XXX) XXX-XX-XX');
                 phoneInput.focus();
                 return;
             }
 
             const submitBtn = document.getElementById('submitOrderBtn');
             submitBtn.disabled = true;
-            submitBtn.textContent = 'Отправка...';
+            submitBtn.textContent = 'Отправка заявки...';
 
-            const name = document.getElementById('clientName').value.trim();
-            const phone = phoneInput.value.trim();
             const carModel = document.getElementById('carModel').value.trim() || 'Не указана';
             const date = document.getElementById('bookingDate').value;
             const time = document.getElementById('bookingTime').value;
@@ -1382,7 +1374,7 @@
 
             const orderText = [
                 `НОВАЯ ЗАЯВКА НА ЗАПИСЬ — AVTO_KUP72`,
-                `Желаемые дата/время: ${date} в ${time}`,
+                `Желаемые дата и время: ${date} в ${time}`,
                 `Клиент: ${name} (${phone})`,
                 maxUserLine,
                 `Авто: ${CAR_LABELS[state.carType]} — ${carModel}`,
@@ -1394,7 +1386,6 @@
 
             const payload = {
                 studio: 'AVTO_KUP72',
-                bot_token: MAX_CONFIG.BOT_TOKEN,
                 admin_chat_id: MAX_CONFIG.ADMIN_CHAT_ID,
                 initData: maxWebApp ? maxWebApp.initData : null,
                 max_user: maxUserInfo,
@@ -1407,21 +1398,24 @@
 
             const statusBadge = document.getElementById('deliveryStatusBadge');
 
-            if (MAX_CONFIG.BACKEND_WEBHOOK_URL) {
-                try {
-                    // Используем text/plain, чтобы избежать preflight OPTIONS запроса к Google Apps Script
-                    await fetch(MAX_CONFIG.BACKEND_WEBHOOK_URL, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                        body: JSON.stringify(payload)
-                    });
+            try {
+                const response = await fetch(MAX_CONFIG.BACKEND_WEBHOOK_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const resData = await response.json().catch(() => ({}));
+
+                if (response.ok && !resData.code) {
                     statusBadge.className = 'status-badge sent';
                     statusBadge.textContent = '✓ ЗАЯВКА ОТПРАВЛЕНА В ЧАТ СТУДИИ';
-                } catch (err) {
+                } else {
                     statusBadge.className = 'status-badge demo';
-                    statusBadge.textContent = 'ОШИБКА СЕТИ (СКОПИРУЙТЕ ЗАЯВКУ НИЖЕ)';
+                    statusBadge.textContent = 'ОШИБКА ДОСТАВКИ В ЧАТ (ПРОВЕРЬТЕ ПРАВА БОТА)';
                 }
+            } catch (err) {
+                statusBadge.className = 'status-badge demo';
+                statusBadge.textContent = 'ЗАЯВКА СФОРМИРОВАНА (ОШИБКА СЕТИ)';
             }
 
             document.getElementById('crmPayloadText').textContent = orderText;
@@ -1430,7 +1424,7 @@
 
             submitBtn.disabled = false;
             submitBtn.textContent = 'Отправить заявку';
-            showToast('Заявка принята! Ожидайте звонка или сообщения');
+            showToast('Заявка оформлена');
         });
 
         document.getElementById('copyCrmBtn').addEventListener('click', () => {
